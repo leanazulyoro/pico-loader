@@ -64,9 +64,8 @@ CFLAGS      += -std=gnu17 $(WARNFLAGS) $(INCLUDEFLAGS) $(ARCH) -O2 \
 
 # -nostdlib: no libc; this is a freestanding binary
 # --gc-sections: drop unused code
-# --no-warn-rwx-segments: silence the cosmetic warning about our single rwx PHDR
 LDFLAGS     := $(ARCH) -nostartfiles -nostdlib \
-               -Wl,-Map,$(MAP),--gc-sections,--no-warn-rwx-segments,--entry=_start \
+               -Wl,-Map,$(MAP),--gc-sections,--entry=_start \
                -T $(LDSCRIPT)
 
 # Targets
