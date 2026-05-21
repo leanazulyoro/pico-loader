@@ -1,6 +1,6 @@
-.PHONY: loader9 loader7 clean
+.PHONY: loader9 loader7 igm clean
 
-all: checklibtwl loader9 loader7 apList saveList patchList
+all: checklibtwl loader9 loader7 igm apList saveList patchList
 
 PICO_PLATFORM ?= DSPICO
 
@@ -12,6 +12,9 @@ loader9: checklibtwl
 
 loader7: checklibtwl
 	$(MAKE) -f Makefile.arm7
+
+igm:
+	$(MAKE) -f igm/Makefile
 
 picoLoaderConverter:
 	dotnet build tools/PicoLoaderConverter/PicoLoaderConverter.sln
@@ -28,4 +31,5 @@ patchList: picoLoaderConverter data/patchlist.json
 clean:
 	$(MAKE) -f Makefile.arm7 clean
 	$(MAKE) -f Makefile.arm9 clean
+	$(MAKE) -f igm/Makefile clean
 	rm -rf build

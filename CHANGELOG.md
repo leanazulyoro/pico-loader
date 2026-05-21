@@ -6,6 +6,7 @@
 - DMA card read support for the DSTT platform - by @lifehackerhansol
 - DMA card read support for the M3DS platform - by @lifehackerhansol
 - AP patches for NRL Mascot Mania and AFL Mascot Manor - by @taxicat1
+- In-game menu binary (`igm9.bin`) build pipeline. Skeleton only — the binary spin-loops; menu UI lands in a follow-up. Part of the in-game menu feature (Pico Loader API v4).
 
 ### Fixed
 - DMA card read offsets for Pokemon Ranger (EU) - by @taxicat1
