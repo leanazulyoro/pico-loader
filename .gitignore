@@ -47,6 +47,7 @@ Thumbs.db
 *.elf
 *.a
 picoLoader*.bin
+igm9.bin
 .vscode/
 data/aplist.bin
 data/savelist.bin
