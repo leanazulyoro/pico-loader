@@ -37,7 +37,7 @@ menuengine_entry:
     ldr r1, =KEY_MASK_10
     ands r0, r1
     eors r0, r1
-    mov r4, r0
+    movs r4, r0
 
     // r5 = pointer to data block (PC-relative ADR; data must be forward & 4-aligned)
     adr r5, menuengine_data
@@ -52,7 +52,7 @@ menuengine_entry:
     beq .Lhotkey_skip
 
     // pressed AND mask == mask  =>  all bits held
-    mov r1, r4
+    movs r1, r4
     ands r1, r0
     cmp r1, r0
     bne .Lhotkey_release
@@ -70,14 +70,14 @@ menuengine_entry:
     ldrb r2, [r5, #DATA_OFF_FIRED]
     movs r3, #1
     lsls r3, r6
-    mov r1, r3
+    movs r1, r3
     ands r3, r2
     bne .Lhotkey_skip                       // already fired this hold
 
     // fire: firedMask |= bit; pendingAction = i + 1
     orrs r2, r1
     strb r2, [r5, #DATA_OFF_FIRED]
-    mov r2, r6
+    movs r2, r6
     adds r2, #1
     str r2, [r5, #DATA_OFF_PENDING]
     b .Lhotkey_skip
