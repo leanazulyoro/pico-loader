@@ -359,6 +359,13 @@ void NdsLoader::Load(BootMode bootMode)
         InsertArgv();
         HandleHomebrewPatching();
     }
+    else if (gLoaderHeader.apiVersion >= 4 && (gLoaderHeader.v4.flags & PLOAD_MENU_FLAG_ENABLED))
+    {
+        // Set up the homebrew bootstub for retail ROMs too when the in-game
+        // menu is enabled; the menu engine patch jumps to its arm7Reboot to
+        // soft-reset back to the launcher.
+        HandleHomebrewPatching();
+    }
 
     HandleDldiPatching();
     StartRom(bootMode);
