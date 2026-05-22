@@ -109,15 +109,14 @@ void* Arm7Patcher::ApplyPatches(const LoaderPlatform* loaderPlatform, u32 cheats
         }
         else if (menuConfig.flags & PLOAD_MENU_FLAG_ENABLED)
         {
-            // Menu engine hooks the same OSi_IrqVBlank slot the cheat engine uses,
-            // so register it only when cheats are absent (mutually exclusive for now).
-            patchCollection.AddPatch(new MenuEnginePatch(
-                menuConfig.exitHotkey,
-                menuConfig.rebootHotkey,
-                menuConfig.brightnessHotkey,
-                menuConfig.clockHotkey,
-                menuConfig.defaultBrightness,
-                menuConfig.flags));
+            // MenuEnginePatch installation is currently disabled. Installing it
+            // breaks retail ROM boot for reasons not yet identified (the install
+            // mechanism is identical to CheatEnginePatch which works, but
+            // something specific to the menu patch crashes the game). Keeping
+            // the scaffolding (IPC plumbing, patch class, asm) in tree for
+            // future work — gated off by default until the issue is debugged
+            // on hardware.
+            (void)menuConfig;
         }
 
         if (romHeader->unitCode == 0) // seems only present on NITRO, not on HYBRID or LIMITED
