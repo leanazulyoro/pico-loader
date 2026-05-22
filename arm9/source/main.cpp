@@ -157,10 +157,10 @@ static void handleApplyArm9PatchesCommand()
     ipc_sendWordDirect(1);
 }
 
-static void handleApplyArm7PatchesCommand(u32 cheatsLength)
+static void handleApplyArm7PatchesCommand(u32 cheatsLength, const pload_header7_v4_t& menuConfig)
 {
     void* cheats = nullptr;
-    void* patchSpaceStart = Arm7Patcher().ApplyPatches(sLoaderPlatform, cheatsLength, cheats);
+    void* patchSpaceStart = Arm7Patcher().ApplyPatches(sLoaderPlatform, cheatsLength, cheats, menuConfig);
     if (sSoftResetCheatsPointer != nullptr)
     {
         *sSoftResetCheatsPointer = cheats;
@@ -298,7 +298,18 @@ static void handleArm7Command(u32 command)
         case IPC_COMMAND_ARM9_APPLY_ARM7_PATCHES:
         {
             u32 cheatsLength = receiveFromArm7();
-            handleApplyArm7PatchesCommand(cheatsLength);
+            // v4 menu config packed by NdsLoader::ApplyArm7Patches as 3 u32 words
+            u32 packed0 = receiveFromArm7();
+            u32 packed1 = receiveFromArm7();
+            u32 packed2 = receiveFromArm7();
+            pload_header7_v4_t menuConfig {};
+            menuConfig.exitHotkey       = (u16)(packed0 & 0xFFFF);
+            menuConfig.rebootHotkey     = (u16)(packed0 >> 16);
+            menuConfig.brightnessHotkey = (u16)(packed1 & 0xFFFF);
+            menuConfig.clockHotkey      = (u16)(packed1 >> 16);
+            menuConfig.defaultBrightness = (u8)(packed2 & 0xFF);
+            menuConfig.flags             = (u8)((packed2 >> 8) & 0xFF);
+            handleApplyArm7PatchesCommand(cheatsLength, menuConfig);
             break;
         }
         case IPC_COMMAND_ARM9_SET_AP_INFO:

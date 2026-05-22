@@ -16,6 +16,7 @@
 #include "patches/arm7/sdk5/Sdk5DsiSdCardRedirectPatch.h"
 #include "patches/arm7/PokemonDownloaderArm7Patch.h"
 #include "patches/arm7/cheats/CheatEnginePatch.h"
+#include "patches/arm7/menu/MenuEnginePatch.h"
 #include "Arm7Patcher.h"
 
 static u32 correctAddress(u32 address, const nds_header_ntr_t* romHeader)
@@ -30,7 +31,8 @@ static u32 correctAddress(u32 address, const nds_header_ntr_t* romHeader)
     }
 }
 
-void* Arm7Patcher::ApplyPatches(const LoaderPlatform* loaderPlatform, u32 cheatsLength, void*& cheatsPtr) const
+void* Arm7Patcher::ApplyPatches(const LoaderPlatform* loaderPlatform, u32 cheatsLength, void*& cheatsPtr,
+    const pload_header7_v4_t& menuConfig) const
 {
     cheatsPtr = nullptr;
     auto romHeader = (const nds_header_ntr_t*)TWL_SHARED_MEMORY->ntrSharedMem.romHeader;
@@ -104,6 +106,17 @@ void* Arm7Patcher::ApplyPatches(const LoaderPlatform* loaderPlatform, u32 cheats
             cheatsPtr = cheats;
             patchCollection.AddPatch(new CheatEnginePatch(cheats));
             mainMemoryArenaLo += cheatsLength;
+        }
+        else if (menuConfig.flags & PLOAD_MENU_FLAG_ENABLED)
+        {
+            // MenuEnginePatch installation is currently disabled. Installing it
+            // breaks retail ROM boot for reasons not yet identified (the install
+            // mechanism is identical to CheatEnginePatch which works, but
+            // something specific to the menu patch crashes the game). Keeping
+            // the scaffolding (IPC plumbing, patch class, asm) in tree for
+            // future work — gated off by default until the issue is debugged
+            // on hardware.
+            (void)menuConfig;
         }
 
         if (romHeader->unitCode == 0) // seems only present on NITRO, not on HYBRID or LIMITED
