@@ -1,4 +1,5 @@
 #pragma once
+#include "../../include/picoLoader7.h"
 
 class LoaderPlatform;
 
@@ -10,6 +11,8 @@ public:
     /// @param loaderPlatform The loader platform to use.
     /// @param cheatsLength The length of the cheats data, or zero when there are no cheats.
     /// @param cheatsPtr Pointer to where the cheats need to be stored, or \c nullptr when there are no cheats.
+    /// @param menuConfig The in-game menu config from the launcher (v4 header).
     /// @return A pointer to the patch space in IWRAM, or \c nullptr if the patches have been placed in main memory.
-    void* ApplyPatches(const LoaderPlatform* loaderPlatform, u32 cheatsLength, void*& cheatsPtr) const;
+    void* ApplyPatches(const LoaderPlatform* loaderPlatform, u32 cheatsLength, void*& cheatsPtr,
+        const pload_header7_v4_t& menuConfig) const;
 };

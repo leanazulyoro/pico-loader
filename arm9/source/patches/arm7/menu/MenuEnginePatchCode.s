@@ -16,6 +16,14 @@
 .equ DATA_OFF_FIRED,     24                  // u8 firedMask
 .equ DATA_OFF_PENDING,   28                  // u32 pendingAction
 
+// HOMEBREW_BOOTSTUB at 0x02FF4000. Set up by pico-loader for homebrew ROMs
+// when the launcher provides a launcherPath (which we always do via v4 boot).
+// Layout: u64 bootSig (offset 0) + void* arm9Reboot (8) + void* arm7Reboot (12)
+.equ HOMEBREW_BOOTSTUB_ADDR,    0x02FF4000
+.equ HOMEBREW_BOOTSTUB_SIG_LO,  0x746F6F62  // "boot" LE
+.equ HOMEBREW_BOOTSTUB_SIG_HI,  0x62757473  // "stub" LE
+.equ HOMEBREW_BOOTSTUB_OFF_ARM7_REBOOT, 12
+
 .arm
 .global menuengine_entry_arm
 .type menuengine_entry_arm, %function
@@ -80,7 +88,27 @@ menuengine_entry:
     movs r2, r6
     adds r2, #1
     str r2, [r5, #DATA_OFF_PENDING]
-    b .Lhotkey_skip
+
+    // Exit hotkey (i == 0) ALSO triggers soft-reset to launcher via the
+    // homebrew bootstub. Only fires when bootSig is valid, which means
+    // pico-loader has set up the bootstub for this ROM (currently homebrew
+    // only; retail games will silently skip here).
+    cmp r6, #0
+    bne .Lhotkey_skip
+
+    ldr r0, =HOMEBREW_BOOTSTUB_ADDR
+    ldr r1, [r0]
+    ldr r2, =HOMEBREW_BOOTSTUB_SIG_LO
+    cmp r1, r2
+    bne .Lhotkey_skip
+    ldr r1, [r0, #4]
+    ldr r2, =HOMEBREW_BOOTSTUB_SIG_HI
+    cmp r1, r2
+    bne .Lhotkey_skip
+
+    // bootSig matches: jump to arm7Reboot. Does not return.
+    ldr r1, [r0, #HOMEBREW_BOOTSTUB_OFF_ARM7_REBOOT]
+    bx r1
 
 .Lhotkey_release:
     // reset holdCounter[i]

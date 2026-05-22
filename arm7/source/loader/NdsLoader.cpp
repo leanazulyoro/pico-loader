@@ -524,6 +524,13 @@ void NdsLoader::ApplyArm7Patches()
 {
     sendToArm9(IPC_COMMAND_ARM9_APPLY_ARM7_PATCHES);
     sendToArm9(_cheats ? _cheats->length : 0);
+    // Forward the in-game menu config (v4 header) packed into 3 u32 words.
+    // When the launcher's apiVersion < 4 these fields stay zero-initialized,
+    // which leaves MenuEnginePatch disabled (PLOAD_MENU_FLAG_ENABLED is clear).
+    const auto& v4 = gLoaderHeader.v4;
+    sendToArm9(((u32)v4.rebootHotkey << 16) | (u32)v4.exitHotkey);
+    sendToArm9(((u32)v4.clockHotkey  << 16) | (u32)v4.brightnessHotkey);
+    sendToArm9(((u32)v4.flags << 8) | (u32)v4.defaultBrightness);
     PreprocessCheats();
     void* patchSpaceStart = (void*)receiveFromArm9();
     void* cheatsPtr = (void*)receiveFromArm9();

@@ -16,6 +16,7 @@
 #include "patches/arm7/sdk5/Sdk5DsiSdCardRedirectPatch.h"
 #include "patches/arm7/PokemonDownloaderArm7Patch.h"
 #include "patches/arm7/cheats/CheatEnginePatch.h"
+#include "patches/arm7/menu/MenuEnginePatch.h"
 #include "Arm7Patcher.h"
 
 static u32 correctAddress(u32 address, const nds_header_ntr_t* romHeader)
@@ -30,7 +31,8 @@ static u32 correctAddress(u32 address, const nds_header_ntr_t* romHeader)
     }
 }
 
-void* Arm7Patcher::ApplyPatches(const LoaderPlatform* loaderPlatform, u32 cheatsLength, void*& cheatsPtr) const
+void* Arm7Patcher::ApplyPatches(const LoaderPlatform* loaderPlatform, u32 cheatsLength, void*& cheatsPtr,
+    const pload_header7_v4_t& menuConfig) const
 {
     cheatsPtr = nullptr;
     auto romHeader = (const nds_header_ntr_t*)TWL_SHARED_MEMORY->ntrSharedMem.romHeader;
@@ -104,6 +106,18 @@ void* Arm7Patcher::ApplyPatches(const LoaderPlatform* loaderPlatform, u32 cheats
             cheatsPtr = cheats;
             patchCollection.AddPatch(new CheatEnginePatch(cheats));
             mainMemoryArenaLo += cheatsLength;
+        }
+        else if (menuConfig.flags & PLOAD_MENU_FLAG_ENABLED)
+        {
+            // Menu engine hooks the same OSi_IrqVBlank slot the cheat engine uses,
+            // so register it only when cheats are absent (mutually exclusive for now).
+            patchCollection.AddPatch(new MenuEnginePatch(
+                menuConfig.exitHotkey,
+                menuConfig.rebootHotkey,
+                menuConfig.brightnessHotkey,
+                menuConfig.clockHotkey,
+                menuConfig.defaultBrightness,
+                menuConfig.flags));
         }
 
         if (romHeader->unitCode == 0) // seems only present on NITRO, not on HYBRID or LIMITED
